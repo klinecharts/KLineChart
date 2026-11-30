@@ -79,6 +79,10 @@ export default class Event implements EventHandler {
   private _flingScrollAnimation: Nullable<Animation> = null
   // 开始滚动时坐标点
   private _startScrollCoordinate: Nullable<Coordinate> = null
+  // Coordinate of the last applied drag step. Main pane dragging is applied incrementally from it,
+  // so scrolls/zooms made by other inputs during the drag (wheel, API calls) are preserved and
+  // dragging past a scroll limit never leaves a dead zone that has to be dragged back first.
+  private _lastScrollCoordinate: Nullable<Coordinate> = null
   // 开始触摸时坐标
   private _touchCoordinate: Nullable<Coordinate> = null
   // 是否是取消了十字光标
@@ -308,7 +312,7 @@ export default class Event implements EventHandler {
   }
 
   mouseDownEvent(e: MouseTouchEvent): boolean {
-    const { pane, widget } = this._findWidgetByEvent(e)
+    const { widget } = this._findWidgetByEvent(e)
     this._mouseDownWidget = widget
     if (widget !== null) {
       const event = this._makeWidgetEvent(e, widget)
@@ -322,16 +326,8 @@ export default class Event implements EventHandler {
           const consumed = widget.dispatchEvent('mouseDownEvent', event)
           // Only start scrolling if the event was not consumed by an overlay
           if (!consumed) {
-            const yAxes = (pane as DrawPane<YAxisImp>).getYAxisComponents()
-            for (const item of yAxes) {
-              const yAxis = item as YAxisImp
-              if (!yAxis.getAutoCalcTickFlag()) {
-                const range = yAxis.getRange()
-                this._prevYAxisRanges.set(yAxis, { ...range })
-              }
-            }
             this._startScrollCoordinate = { x: event.x, y: event.y }
-            this._chart.getChartStore().startScroll()
+            this._lastScrollCoordinate = { x: event.x, y: event.y }
           }
           return consumed
         }
@@ -446,6 +442,7 @@ export default class Event implements EventHandler {
     }
     this._mouseDownWidget = null
     this._startScrollCoordinate = null
+    this._lastScrollCoordinate = null
     this._prevYAxisRanges.clear()
     this._xAxisStartScaleCoordinate = null
     this._xAxisStartScaleDistance = 0
@@ -537,18 +534,8 @@ export default class Event implements EventHandler {
           this.stopFlingScroll()
           this._flingStartTime = performance.now()
 
-          const yAxes = (pane as DrawPane<YAxisImp>).getYAxisComponents()
-
-          for (const item of yAxes) {
-            const yAxis = item as YAxisImp
-            if (!yAxis.getAutoCalcTickFlag()) {
-              const range = yAxis.getRange()
-              this._prevYAxisRanges.set(yAxis, { ...range })
-            }
-          }
-
           this._startScrollCoordinate = { x: event.x, y: event.y }
-          chartStore.startScroll()
+          this._lastScrollCoordinate = { x: event.x, y: event.y }
           this._touchZoomed = false
           if (this._touchCoordinate !== null) {
             const xDif = event.x - this._touchCoordinate.x
@@ -649,6 +636,7 @@ export default class Event implements EventHandler {
         }
       }
       this._startScrollCoordinate = null
+      this._lastScrollCoordinate = null
       this._prevYAxisRanges.clear()
       this._xAxisStartScaleCoordinate = null
       this._xAxisStartScaleDistance = 0
@@ -666,6 +654,7 @@ export default class Event implements EventHandler {
       widget.dispatchEvent('mouseUpEvent', event)
     }
     this._startScrollCoordinate = null
+    this._lastScrollCoordinate = null
     this._prevYAxisRanges.clear()
     this._xAxisStartScaleCoordinate = null
     this._xAxisStartScaleDistance = 0
@@ -724,29 +713,31 @@ export default class Event implements EventHandler {
   }
 
   private _processMainScrollingEvent(widget: Widget<DrawPane<YAxisImp>>, event: MouseTouchEvent): void {
-    if (this._startScrollCoordinate !== null) {
-      const yAxes = widget.getPane().getYAxisComponents()
-      for (const item of yAxes) {
-        const yAxis = item as YAxisImp
-        const prevRange = this._prevYAxisRanges.get(yAxis)
-        if (isValid(prevRange) && !yAxis.getAutoCalcTickFlag() && yAxis.scrollZoomEnabled) {
-          event.preventDefault?.()
-          const { from, to, range } = prevRange
-          let distance = 0
-          if (yAxis.reverse) {
-            distance = this._startScrollCoordinate.y - event.y
-          } else {
-            distance = event.y - this._startScrollCoordinate.y
-          }
-          const bounding = widget.getBounding()
-          const scale = distance / bounding.height
-          const difRange = range * scale
+    const last = this._lastScrollCoordinate
+    if (last === null) {
+      return
+    }
+    const dx = event.x - last.x
+    const dy = event.y - last.y
+    this._lastScrollCoordinate = { x: event.x, y: event.y }
+
+    // Manually scaled y axes follow the vertical drag, shifted from their current range.
+    const yAxes = widget.getPane().getYAxisComponents()
+    for (const item of yAxes) {
+      const yAxis = item as YAxisImp
+      if (!yAxis.getAutoCalcTickFlag() && yAxis.scrollZoomEnabled) {
+        event.preventDefault?.()
+        if (dy !== 0) {
+          const currentRange = yAxis.getRange()
+          const { from, to, range } = currentRange
+          const distance = yAxis.reverse ? -dy : dy
+          const difRange = range * (distance / widget.getBounding().height)
           const newFrom = from + difRange
           const newTo = to + difRange
-          const newRealFrom = yAxis.valueToRealValue(newFrom, { range: prevRange })
-          const newRealTo = yAxis.valueToRealValue(newTo, { range: prevRange })
-          const newDisplayFrom = yAxis.realValueToDisplayValue(newRealFrom, { range: prevRange })
-          const newDisplayTo = yAxis.realValueToDisplayValue(newRealTo, { range: prevRange })
+          const newRealFrom = yAxis.valueToRealValue(newFrom, { range: currentRange })
+          const newRealTo = yAxis.valueToRealValue(newTo, { range: currentRange })
+          const newDisplayFrom = yAxis.realValueToDisplayValue(newRealFrom, { range: currentRange })
+          const newDisplayTo = yAxis.realValueToDisplayValue(newRealTo, { range: currentRange })
           yAxis.setRange({
             from: newFrom,
             to: newTo,
@@ -760,9 +751,15 @@ export default class Event implements EventHandler {
           })
         }
       }
+    }
 
-      const distance = event.x - this._startScrollCoordinate.x
-      this._chart.getChartStore().scroll(distance)
+    const store = this._chart.getChartStore()
+    if (dx !== 0) {
+      store.startScroll()
+      store.scroll(dx)
+    } else if (dy !== 0) {
+      // A purely vertical step only moved manual y axes; redraw them.
+      this._chart.layout({ update: true, buildYAxisTick: true })
     }
   }
 
