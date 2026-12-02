@@ -389,8 +389,15 @@ export default class EventHandlerImp {
     if (moveEvent.button !== MouseEventButton.Left) {
       return
     }
+    if (this._mouseMoveStartCoordinate === null) {
+      return
+    }
+    if (moveEvent.isTrusted && (moveEvent.buttons & 1) === 0) {
+      this._mouseUpHandler(moveEvent)
+      return
+    }
 
-    const moveInfo = this._mouseTouchMoveWithDownInfo(this._getCoordinate(moveEvent), this._mouseMoveStartCoordinate!)
+    const moveInfo = this._mouseTouchMoveWithDownInfo(this._getCoordinate(moveEvent), this._mouseMoveStartCoordinate)
     const { manhattanDistance } = moveInfo
 
     if (manhattanDistance >= ManhattanDistance.CancelClick) {
@@ -666,16 +673,17 @@ export default class EventHandlerImp {
     }
 
     {
+      const dragEventTarget = this._target.ownerDocument.defaultView ?? rootElement
       const boundMouseMoveWithDownHandler = this._mouseMoveWithDownHandler.bind(this)
       const boundMouseUpHandler = this._mouseUpHandler.bind(this)
 
       this._unsubscribeRootMouseEvents = () => {
-        rootElement.removeEventListener('mousemove', boundMouseMoveWithDownHandler)
-        rootElement.removeEventListener('mouseup', boundMouseUpHandler)
+        dragEventTarget.removeEventListener('mousemove', boundMouseMoveWithDownHandler, true)
+        dragEventTarget.removeEventListener('mouseup', boundMouseUpHandler, true)
       }
 
-      rootElement.addEventListener('mousemove', boundMouseMoveWithDownHandler)
-      rootElement.addEventListener('mouseup', boundMouseUpHandler)
+      dragEventTarget.addEventListener('mousemove', boundMouseMoveWithDownHandler, true)
+      dragEventTarget.addEventListener('mouseup', boundMouseUpHandler, true)
     }
 
     this._mousePressed = true

@@ -93,6 +93,7 @@ export default class Event implements EventHandler {
   private _pinchScale = 1
 
   private _mouseDownWidget: Nullable<Widget> = null
+  private _touchDownWidget: Nullable<Widget> = null
 
   private readonly _prevYAxisRanges = new Map<YAxisImp, Nullable<AxisRange>>()
 
@@ -380,42 +381,44 @@ export default class Event implements EventHandler {
   }
 
   pressedMouseMoveEvent(e: MouseTouchEvent): boolean {
-    if (this._mouseDownWidget !== null && this._mouseDownWidget.getName() === WidgetNameConstants.SEPARATOR) {
-      return this._mouseDownWidget.dispatchEvent('pressedMouseMoveEvent', e)
-    }
-    // An axis keeps its pressed drag until release, so dragging past the axis bounds
-    // keeps scrolling or scaling instead of stopping (#794).
     const downWidget = this._mouseDownWidget
-    if (downWidget !== null) {
-      switch (downWidget.getName()) {
-        case WidgetNameConstants.X_AXIS: {
-          return this._processXAxisScrollingEvent(downWidget as Widget<DrawPane<XAxis>>, this._makeWidgetEvent(e, downWidget))
-        }
-        case WidgetNameConstants.Y_AXIS: {
-          return this._processYAxisScalingEvent(downWidget as Widget<DrawPane<YAxisImp>>, this._makeWidgetEvent(e, downWidget))
-        }
-      }
+    if (downWidget === null) {
+      return false
     }
-    const { pane, widget } = this._findWidgetByEvent(e)
-    if (widget !== null && this._mouseDownWidget?.getPane().getId() === pane?.getId() && this._mouseDownWidget?.getName() === widget.getName()) {
-      const event = this._makeWidgetEvent(e, widget)
-      const name = widget.getName()
-      switch (name) {
-        case WidgetNameConstants.MAIN: {
-          let crosshair: Crosshair | undefined
-          const consumed = widget.dispatchEvent('pressedMouseMoveEvent', event)
-          if (!consumed) {
-            this._processMainScrollingEvent(widget as Widget<DrawPane<YAxisImp>>, event)
-          } else {
-            // Explicitly update overlay when event was consumed (e.g., continuous drawing)
-            this._chart.updatePane(UpdateLevel.Overlay)
-          }
-          if (!consumed || widget.getForceCursor() === 'pointer') {
-            crosshair = { x: event.x, y: event.y, paneId: pane?.getId() }
-          }
-          this._chart.getChartStore().setCrosshair(crosshair, { forceInvalidate: true })
-          return consumed
+    if (downWidget.getName() === WidgetNameConstants.SEPARATOR) {
+      return downWidget.dispatchEvent('pressedMouseMoveEvent', e)
+    }
+    // Keep the pressed drag bound to the widget where it started until release, so dragging
+    // past a pane or axis boundary keeps panning or scaling instead of stopping or jumping.
+    switch (downWidget.getName()) {
+      case WidgetNameConstants.X_AXIS: {
+        return this._processXAxisScrollingEvent(downWidget as Widget<DrawPane<XAxis>>, this._makeWidgetEvent(e, downWidget))
+      }
+      case WidgetNameConstants.Y_AXIS: {
+        return this._processYAxisScalingEvent(downWidget as Widget<DrawPane<YAxisImp>>, this._makeWidgetEvent(e, downWidget))
+      }
+      case WidgetNameConstants.MAIN: {
+        if (this._chart.getDrawPaneById(downWidget.getPane().getId()) === null) {
+          return false
         }
+        const event = this._makeWidgetEvent(e, downWidget)
+        let crosshair: Crosshair | undefined
+        const consumed = downWidget.dispatchEvent('pressedMouseMoveEvent', event)
+        if (!consumed) {
+          this._processMainScrollingEvent(downWidget as Widget<DrawPane<YAxisImp>>, event)
+        } else {
+          // Explicitly update overlay when event was consumed (e.g., continuous drawing)
+          this._chart.updatePane(UpdateLevel.Overlay)
+        }
+        if (!consumed || downWidget.getForceCursor() === 'pointer') {
+          const { pane: hoveredPane, widget: hoveredWidget } = this._findWidgetByEvent(e)
+          if (hoveredWidget !== null && hoveredWidget.getName() === WidgetNameConstants.MAIN) {
+            const hoveredEvent = this._makeWidgetEvent(e, hoveredWidget)
+            crosshair = { x: hoveredEvent.x, y: hoveredEvent.y, paneId: hoveredPane?.getId() }
+          }
+        }
+        this._chart.getChartStore().setCrosshair(crosshair, { forceInvalidate: true })
+        return consumed
       }
     }
     return false
@@ -517,6 +520,7 @@ export default class Event implements EventHandler {
 
   touchStartEvent(e: MouseTouchEvent): boolean {
     const { pane, widget } = this._findWidgetByEvent(e)
+    this._touchDownWidget = widget
     if (widget !== null) {
       const event = this._makeWidgetEvent(e, widget)
       event.preventDefault?.()
@@ -564,13 +568,17 @@ export default class Event implements EventHandler {
   }
 
   touchMoveEvent(e: MouseTouchEvent): boolean {
-    const { pane, widget } = this._findWidgetByEvent(e)
+    const widget = this._touchDownWidget ?? this._findWidgetByEvent(e).widget
     if (widget !== null) {
+      const pane = widget.getPane()
       const event = this._makeWidgetEvent(e, widget)
       const name = widget.getName()
       const chartStore = this._chart.getChartStore()
       switch (name) {
         case WidgetNameConstants.MAIN: {
+          if (this._chart.getDrawPaneById(pane.getId()) === null) {
+            return false
+          }
           if (widget.dispatchEvent('pressedMouseMoveEvent', event)) {
             event.preventDefault?.()
             chartStore.setCrosshair(undefined, { notInvalidate: true })
@@ -579,7 +587,7 @@ export default class Event implements EventHandler {
           }
           if (this._touchCoordinate !== null) {
             event.preventDefault?.()
-            chartStore.setCrosshair({ x: event.x, y: event.y, paneId: pane?.getId() })
+            chartStore.setCrosshair({ x: event.x, y: event.y, paneId: pane.getId() })
           } else {
             this._processMainScrollingEvent(widget as Widget<DrawPane<YAxisImp>>, event)
           }
@@ -598,7 +606,8 @@ export default class Event implements EventHandler {
   }
 
   touchEndEvent(e: MouseTouchEvent): boolean {
-    const { widget } = this._findWidgetByEvent(e)
+    const widget = this._touchDownWidget ?? this._findWidgetByEvent(e).widget
+    let handled = false
     if (widget !== null) {
       const event = this._makeWidgetEvent(e, widget)
       const name = widget.getName()
@@ -625,7 +634,8 @@ export default class Event implements EventHandler {
               animation.start()
             }
           }
-          return true
+          handled = true
+          break
         }
         case WidgetNameConstants.X_AXIS:
         case WidgetNameConstants.Y_AXIS: {
@@ -633,26 +643,29 @@ export default class Event implements EventHandler {
           if (consumed) {
             this._chart.updatePane(UpdateLevel.Overlay)
           }
+          break
         }
       }
-      this._startScrollCoordinate = null
-      this._lastScrollCoordinate = null
-      this._prevYAxisRanges.clear()
-      this._xAxisStartScaleCoordinate = null
-      this._xAxisStartScaleDistance = 0
-      this._xAxisScale = 1
-      this._yAxisStartScaleDistance = 0
     }
-    return false
+    this._touchDownWidget = null
+    this._startScrollCoordinate = null
+    this._lastScrollCoordinate = null
+    this._prevYAxisRanges.clear()
+    this._xAxisStartScaleCoordinate = null
+    this._xAxisStartScaleDistance = 0
+    this._xAxisScale = 1
+    this._yAxisStartScaleDistance = 0
+    return handled
   }
 
   touchCancelEvent(e: MouseTouchEvent): boolean {
-    const { widget } = this._findWidgetByEvent(e)
+    const widget = this._touchDownWidget ?? this._findWidgetByEvent(e).widget
     if (widget !== null) {
       const event = this._makeWidgetEvent(e, widget)
       // notify the widget the gesture is over, same as a touch end
       widget.dispatchEvent('mouseUpEvent', event)
     }
+    this._touchDownWidget = null
     this._startScrollCoordinate = null
     this._lastScrollCoordinate = null
     this._prevYAxisRanges.clear()
@@ -723,15 +736,17 @@ export default class Event implements EventHandler {
 
     // Manually scaled y axes follow the vertical drag, shifted from their current range.
     const yAxes = widget.getPane().getYAxisComponents()
+    const widgetHeight = widget.getBounding().height
+    let manualYAxisMoved = false
     for (const item of yAxes) {
       const yAxis = item as YAxisImp
       if (!yAxis.getAutoCalcTickFlag() && yAxis.scrollZoomEnabled) {
         event.preventDefault?.()
-        if (dy !== 0) {
+        if (dy !== 0 && widgetHeight > 0) {
           const currentRange = yAxis.getRange()
           const { from, to, range } = currentRange
           const distance = yAxis.reverse ? -dy : dy
-          const difRange = range * (distance / widget.getBounding().height)
+          const difRange = range * (distance / widgetHeight)
           const newFrom = from + difRange
           const newTo = to + difRange
           const newRealFrom = yAxis.valueToRealValue(newFrom, { range: currentRange })
@@ -749,6 +764,7 @@ export default class Event implements EventHandler {
             displayTo: newDisplayTo,
             displayRange: newDisplayTo - newDisplayFrom
           })
+          manualYAxisMoved = true
         }
       }
     }
@@ -757,9 +773,9 @@ export default class Event implements EventHandler {
     if (dx !== 0) {
       store.startScroll()
       store.scroll(dx)
-    } else if (dy !== 0) {
+    } else if (manualYAxisMoved) {
       // A purely vertical step only moved manual y axes; redraw them.
-      this._chart.layout({ update: true, buildYAxisTick: true })
+      this._chart.layout({ measureWidth: true, update: true, buildYAxisTick: true })
     }
   }
 
