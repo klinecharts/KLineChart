@@ -395,6 +395,9 @@ export default class Event implements EventHandler {
         return this._processXAxisScrollingEvent(downWidget as Widget<DrawPane<XAxis>>, this._makeWidgetEvent(e, downWidget))
       }
       case WidgetNameConstants.Y_AXIS: {
+        if (this._chart.getDrawPaneById(downWidget.getPane().getId()) === null) {
+          return false
+        }
         return this._processYAxisScalingEvent(downWidget as Widget<DrawPane<YAxisImp>>, this._makeWidgetEvent(e, downWidget))
       }
       case WidgetNameConstants.MAIN: {
@@ -410,11 +413,16 @@ export default class Event implements EventHandler {
           // Explicitly update overlay when event was consumed (e.g., continuous drawing)
           this._chart.updatePane(UpdateLevel.Overlay)
         }
-        if (!consumed || downWidget.getForceCursor() === 'pointer') {
+        if (!consumed) {
           const { pane: hoveredPane, widget: hoveredWidget } = this._findWidgetByEvent(e)
           if (hoveredWidget !== null && hoveredWidget.getName() === WidgetNameConstants.MAIN) {
             const hoveredEvent = this._makeWidgetEvent(e, hoveredWidget)
             crosshair = { x: hoveredEvent.x, y: hoveredEvent.y, paneId: hoveredPane?.getId() }
+          }
+        } else if (downWidget.getForceCursor() === 'pointer') {
+          const { width, height } = downWidget.getBounding()
+          if (event.x >= 0 && event.x <= width && event.y >= 0 && event.y <= height) {
+            crosshair = { x: event.x, y: event.y, paneId: downWidget.getPane().getId() }
           }
         }
         this._chart.getChartStore().setCrosshair(crosshair, { forceInvalidate: true })
@@ -587,7 +595,11 @@ export default class Event implements EventHandler {
           }
           if (this._touchCoordinate !== null) {
             event.preventDefault?.()
-            chartStore.setCrosshair({ x: event.x, y: event.y, paneId: pane.getId() })
+            const { pane: hoveredPane, widget: hoveredWidget } = this._findWidgetByEvent(e)
+            if (hoveredWidget !== null && hoveredWidget.getName() === WidgetNameConstants.MAIN) {
+              const hoveredEvent = this._makeWidgetEvent(e, hoveredWidget)
+              chartStore.setCrosshair({ x: hoveredEvent.x, y: hoveredEvent.y, paneId: hoveredPane?.getId() })
+            }
           } else {
             this._processMainScrollingEvent(widget as Widget<DrawPane<YAxisImp>>, event)
           }
@@ -598,6 +610,9 @@ export default class Event implements EventHandler {
           return this._processXAxisScrollingEvent(widget as Widget<DrawPane<XAxis>>, event)
         }
         case WidgetNameConstants.Y_AXIS: {
+          if (this._chart.getDrawPaneById(pane.getId()) === null) {
+            return false
+          }
           return this._processYAxisScalingEvent(widget as Widget<DrawPane<YAxisImp>>, event)
         }
       }

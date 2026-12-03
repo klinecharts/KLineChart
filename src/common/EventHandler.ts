@@ -393,6 +393,8 @@ export default class EventHandlerImp {
       return
     }
     if (moveEvent.isTrusted && (moveEvent.buttons & 1) === 0) {
+      this._cancelClick = true
+      this._resetClickTimeout()
       this._mouseUpHandler(moveEvent)
       return
     }
