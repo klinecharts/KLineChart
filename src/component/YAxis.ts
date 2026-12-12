@@ -322,7 +322,10 @@ export default abstract class YAxisImp extends AxisImp implements YAxis {
           const v = f.toFixed(precision)
           ticks[n] = { text: v, coord: 0, value: v }
           ++n
-          const next = f + interval
+          // Computed from first rather than by adding interval to the previous tick: the sum
+          // drifts, e.g. -0.3 + 0.1 * 6 steps gives 0.30000000000000004, which is above last
+          // and dropped the top tick
+          const next = round(first + n * interval, precision)
           if (next === f) {
             break
           }
