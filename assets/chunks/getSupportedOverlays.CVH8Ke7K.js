@@ -1,0 +1,1 @@
+import{Wt as e,bt as t,rt as n}from"./framework.rbhRzGRW.js";import{n as r}from"./theme.CssJRO-i.js";var i=JSON.parse(`{"js":"import { getSupportedOverlays } from 'klinecharts'\\n\\nconst supports = getSupportedOverlays()\\n"}`),a={__name:`index`,setup(a){return(a,o)=>(t(),n(r,{title:`getSupportedOverlays`,hiddenChart:!0,code:e(i).js},null,8,[`code`]))}};export{a as t};

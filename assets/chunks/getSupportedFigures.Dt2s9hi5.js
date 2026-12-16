@@ -1,0 +1,1 @@
+import{Wt as e,bt as t,rt as n}from"./framework.rbhRzGRW.js";import{n as r}from"./theme.CssJRO-i.js";var i=JSON.parse(`{"js":"import { getSupportedFigures } from 'klinecharts'\\n\\nconst supports = getSupportedFigures()\\n"}`),a={__name:`index`,setup(a){return(a,o)=>(t(),n(r,{title:`getSupportedFigures`,hiddenChart:!0,code:e(i).js},null,8,[`code`]))}};export{a as t};
