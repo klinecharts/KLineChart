@@ -1,8 +1,10 @@
 {
   "view_banner_tip": "⚠️  The current v10 alpha release is unstable. We recommend using version 9.x first.",
-  "view_home_hero_title": "A highly customizable lightweight financial chart",
-  "view_home_hero_desc": "A professional financial charting engine for trading terminals and financial applications.",
-  "view_home_hero_button": "Getting Started",
+  "view_home_hero_title": "Lightweight financial charts",
+  "view_home_hero_copy": "Copy install command",
+  "view_home_hero_copied": "Copied",
+  "view_home_hero_desc": "Build candlestick charts in a few lines of code, then customize indicators and drawing tools.",
+  "view_home_hero_button": "Get started",
   "view_home_top_sponsor": "Top Sponsors",
   "view_home_top_sponsor_desc": "Top sponsor is now vacant",
   "view_home_quick_create_chart_title": "Create a chart quickly and easily",

@@ -47,15 +47,15 @@ defineProps({
       </g>
       <rect class="accent-fill" x="95" y="113" width="23" height="8" rx="4" />
       <rect class="outline-fill" x="122" y="113" width="23" height="8" rx="4" />
-      <path class="connector" d="M79 48H60C55 48 52 45 52 40V36M161 55H181C186 55 189 52 189 47V42M79 111H59C54 111 51 114 51 119V124" />
+      <path class="connector" d="M79 55H58Q51 55 51 48M161 55H182Q189 55 189 48M79 106H58Q51 106 51 113" />
       <rect class="floating" x="17" y="18" width="48" height="31" rx="7" />
       <rect class="floating" x="175" y="18" width="48" height="31" rx="7" />
       <rect class="floating" x="17" y="112" width="48" height="31" rx="7" />
       <circle class="accent-fill" cx="28" cy="29" r="3" />
       <path class="soft-stroke" d="M36 29H54M27 39H53M185 29H212M185 39H198" />
       <circle class="accent-fill" cx="207" cy="39" r="3" />
-      <path class="soft-stroke" d="M27 123H52" />
-      <path class="positive-stroke" d="M27 135L36 129L43 132L54 122" />
+      <path class="soft-stroke" d="M27 122H41" />
+      <path class="positive-stroke mini-line" d="M27 135L36 129L43 132L54 122" />
     </g>
 
     <g v-else-if="variant === 3">
@@ -97,10 +97,10 @@ defineProps({
 
 <style scoped>
 .scene { display: block; width: 100%; height: 100%; color: var(--vp-c-brand-1); }
-.surface, .inner-surface, .floating { fill: color-mix(in srgb, var(--vp-c-bg-soft) 60%, transparent); stroke: color-mix(in srgb, var(--vp-c-text-3) 42%, transparent); stroke-width: 1.25; }
-.inner-surface, .floating { fill: color-mix(in srgb, var(--vp-c-bg) 82%, transparent); }
+.surface, .inner-surface, .floating { fill: color-mix(in srgb, var(--vp-c-bg-soft) 60%, transparent); stroke: color-mix(in srgb, var(--vp-c-text-3) 48%, transparent); stroke-width: 1.25; }
+.inner-surface, .floating { fill: var(--vp-c-bg); }
 .divider, .grid, .mini-grid { stroke: color-mix(in srgb, var(--vp-c-divider) 76%, transparent); stroke-width: 1; }
-.grid, .mini-grid { opacity: .72; }
+.grid, .mini-grid { opacity: .6; }
 .accent-stroke, .positive-stroke, .negative-stroke, .neutral-stroke, .benchmark, .connector, .muted-stroke, .soft-stroke { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .accent-stroke { stroke: var(--vp-c-brand-1); }
 .positive-stroke { stroke: #2dc08e; }
@@ -123,11 +123,11 @@ defineProps({
 .accent-area { fill: color-mix(in srgb, var(--vp-c-brand-1) 9%, transparent); }
 .marker { stroke: color-mix(in srgb, var(--vp-c-brand-1) 48%, transparent); stroke-width: 1; stroke-dasharray: 3 3; }
 .marker-dot { stroke: var(--vp-c-bg); stroke-width: 2; }
-.candles { stroke-width: 1.4; }
+.candles { stroke-width: 1.6; stroke-linecap: round; }
 .candle { stroke: currentColor; }
 .candle rect { fill: currentColor; stroke: none; }
 .candle.up { color: #2dc08e; }
 .candle.down { color: #f92855; }
-.candles.small { stroke-width: 1.2; }
+.candles.small { stroke-width: 1.4; }
 .use-case:hover .chart-line, .use-case:hover .mini-line { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--vp-c-brand-1) 28%, transparent)); }
 </style>

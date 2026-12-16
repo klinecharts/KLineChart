@@ -57,6 +57,7 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
+import { usePreferredReducedMotion } from '@vueuse/core'
 
 import Particle from '../../../@components/Particle.vue'
 
@@ -97,6 +98,8 @@ const props = defineProps({
 })
 
 const delayTimer = ref(null)
+const motion = usePreferredReducedMotion()
+let countFrame
 
 const particle = ref(null)
 
@@ -142,13 +145,18 @@ function formatNumber(num, formatted) {
 // Animation function
 function animateToValue(target) {
   if (currentNumber.value >= target) return
-  
-  const duration = 2000
+
+  const duration = 1400
   const startValue = currentNumber.value
   const difference = target - startValue
   const startTime = Date.now()
   
   function updateValue() {
+    if (motion.value === 'reduce') {
+      currentNumber.value = target
+      return
+    }
+
     const elapsed = Date.now() - startTime
     const progress = Math.min(elapsed / duration, 1)
     
@@ -158,7 +166,7 @@ function animateToValue(target) {
     currentNumber.value = Math.round(startValue + (difference * easedProgress))
     
     if (progress < 1) {
-      requestAnimationFrame(updateValue)
+      countFrame = requestAnimationFrame(updateValue)
     } else {
       currentNumber.value = target
       if (!isCompleted.value) {
@@ -173,7 +181,7 @@ function animateToValue(target) {
 
 // Event handlers
 function showParticle() {
-  if (particle.value && particle.value.start) {
+  if (motion.value !== 'reduce' && particle.value && particle.value.start) {
     particle.value.start()
   }
 }
@@ -238,6 +246,7 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
+  cancelAnimationFrame(countFrame)
   if (delayTimer.value) {
     clearTimeout(delayTimer.value)
   }
@@ -252,40 +261,42 @@ watch([() => stars.value, () => isInView.value], ([newStars, newIsInView]) => {
 </script>
 
 <style scoped>
-/* Button Base Styles */
 .github-button {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 16px;
-  background-color: transparent;
-  border: solid 1px var(--vp-c-border);
+  justify-content: center;
+  gap: 8px;
+  min-width: 194px;
+  min-height: 46px;
+  padding: 0 15px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--vp-c-text-1) 14%, transparent);
+  background: color-mix(in srgb, var(--vp-c-text-1) 4%, var(--vp-c-bg));
   color: var(--vp-c-text-1);
-  border-radius: 8px;
-  padding: 0 16px;
-  height: 36px;
-  cursor: pointer;
-  text-decoration: none;
-  border-radius: 20px;
-  outline: none;
-  box-sizing: border-box;
-  transition: all 0.3s ease;
-  font-size: 14px;
+  font-size: 15px;
+  transition: border-color .2s, background-color .2s;
 }
 
 .github-button:hover {
-  color: var(--vp-c-indigo-1);
+  border-color: color-mix(in srgb, var(--vp-c-text-1) 26%, transparent);
+  background: color-mix(in srgb, var(--vp-c-text-1) 8%, var(--vp-c-bg));
 }
 
-/* GitHub Icon */
 .github-icon {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
+}
+
+.github-icon + span:not(:last-child) {
+  padding-right: 12px;
+  margin-right: 3px;
+  border-right: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  line-height: 1;
 }
 
 .star {
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
 }
 
 .star-bg {
@@ -306,8 +317,11 @@ watch([() => stars.value, () => isInView.value], ([newStars, newIsInView]) => {
 .number-container {
   display: flex;
   flex-direction: row;
+  justify-content: flex-end;
+  min-width: 4ch;
   align-items: center;
-  font-family: Helvetica, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
 }
 
 .number-animated {
@@ -322,21 +336,23 @@ watch([() => stars.value, () => isInView.value], ([newStars, newIsInView]) => {
   transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-@media (min-width: 640px) {
+@media (max-width: 639px) {
   .github-button {
-    height: 40px;
-    font-size: 15px;
-    gap: 8px;
-    padding: 0 20px;
-  }
-  .github-icon {
-    width: 18px;
-    height: 18px;
+    min-width: 158px;
+    min-height: 42px;
+    padding: 0 8px;
+    font-size: 14px;
+    gap: 5px;
   }
 
-  .star {
+  .github-icon {
     width: 16px;
     height: 16px;
+  }
+
+  .github-icon + span:not(:last-child) {
+    padding-right: 8px;
+    margin-right: 2px;
   }
 }
 </style>

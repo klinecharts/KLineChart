@@ -93,10 +93,11 @@ const projects = computed(() => [
   border: 1px solid color-mix(in srgb, var(--vp-c-brand-1) 28%, var(--vp-c-divider));
   border-radius: 14px;
   background: color-mix(in srgb, var(--vp-c-brand-1) 10%, var(--vp-c-bg));
-  color: var(--vp-c-brand-1);
+  color: color-mix(in srgb, var(--vp-c-brand-1) 65%, var(--vp-c-text-1));
   font-size: 13px;
   font-weight: 800;
-  letter-spacing: .06em;
+  line-height: 1;
+  letter-spacing: .03em;
 }
 
 .project-content {
