@@ -40,6 +40,12 @@ const icon = APPEARANCE_ICON
   padding: 0 4px
 }
 
+.NavBarAppearance :deep(.button svg) {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
 .NavBarAppearance :deep(.VPMenu) {
   padding: 14px;
 }
