@@ -800,7 +800,7 @@ export default class ChartImp implements Chart {
   }
 
   createIndicator(value: string | IndicatorCreate, isStack?: boolean): Nullable<string> {
-    const indicator: IndicatorCreate = isString(value) ? { name: value } : value
+    const indicator: IndicatorCreate = isString(value) ? { name: value } : { ...value }
     if (getIndicatorClass(indicator.name) === null) {
       logWarn('createIndicator', 'value', 'indicator not supported, you may need to use registerIndicator to add one!!!')
       return null
@@ -904,7 +904,8 @@ export default class ChartImp implements Chart {
     const overlays: OverlayCreate[] = []
     const appointPaneFlags: boolean[] = []
 
-    const build: (overlay: OverlayCreate) => void = (overlay) => {
+    const build: (create: OverlayCreate) => void = (create) => {
+      const overlay = { ...create }
       if (!isValid(overlay.paneId) || this.getDrawPaneById(overlay.paneId) === null) {
         overlay.paneId = PaneIdConstants.CANDLE
         appointPaneFlags.push(false)
