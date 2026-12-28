@@ -41,8 +41,10 @@ const easeOfMovementValue: IndicatorTemplate<Emv, number> = {
   ],
   calc: (dataList, indicator) => {
     const params = indicator.calcParams
-    let emvValueSum = 0
-    const emvValueList: number[] = []
+    let emSum = 0
+    let emvSum = 0
+    const emValues: number[] = []
+    const emvValues: number[] = []
     return dataList.map((kLineData, i) => {
       const emv: Emv = {}
       if (i > 0) {
@@ -52,17 +54,19 @@ const easeOfMovementValue: IndicatorTemplate<Emv, number> = {
         const volume = kLineData.volume ?? 0
         const distanceMoved = (high + low) / 2 - (prevKLineData.high + prevKLineData.low) / 2
 
-        if (volume === 0 || high - low === 0) {
-          emv.emv = 0
-        } else {
-          const ratio = volume / 100000000 / (high - low)
-          emv.emv = distanceMoved / ratio
-        }
-        emvValueSum += emv.emv
-        emvValueList.push(emv.emv)
+        const range = high - low
+        const em = volume === 0 || range === 0 ? 0 : distanceMoved / (volume / 100000000 / range)
+        emSum += em
+        emValues.push(em)
         if (i >= params[0]) {
-          emv.maEmv = emvValueSum / params[0]
-          emvValueSum -= emvValueList[i - params[0]]
+          emv.emv = emSum
+          emSum -= emValues[i - params[0]]
+          emvSum += emv.emv
+          emvValues.push(emv.emv)
+          if (emvValues.length >= params[1]) {
+            emv.maEmv = emvSum / params[1]
+            emvSum -= emvValues[emvValues.length - params[1]]
+          }
         }
       }
       return emv
