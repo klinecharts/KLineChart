@@ -277,7 +277,6 @@ v10 removed legacy data APIs. Do **not** generate code using these removed metho
 | `setPriceVolumePrecision` | `setSymbol({ pricePrecision, volumePrecision })` |
 | `setCustomApi` | `setFormatter` |
 | `clearData()` | `resetData()` |
-| Indicator `calc` returns array | `calc` returns `Record<timestamp, value>` |
 
 See `docs/en-US/guide/v9-to-v10.md` for style and extension changes.
 

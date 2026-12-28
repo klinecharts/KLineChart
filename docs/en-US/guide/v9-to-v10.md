@@ -224,7 +224,7 @@ const indicators = chart.getIndicators({
 ```
 
 Custom indicators also need these updates:
-+ `calc` returns an object keyed by timestamp instead of an array.
++ `calc` still returns an array, with one item for each entry in `dataList`, in the same order.
 + In `createTooltipDataSource`, `values` becomes `legends`, and `icons` becomes `features`.
 + Indicator `figures` support `text`; replace the old `rectText` figure with `text`.
 

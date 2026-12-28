@@ -157,7 +157,6 @@ init(container, {
 | `setPriceVolumePrecision` | `setSymbol({ pricePrecision, volumePrecision })` |
 | `setCustomApi` | `setFormatter` |
 | `clearData()` | `resetData()` |
-| 指标 `calc` 返回数组 | `calc` 返回 `Record<timestamp, value>` |
 
 更多细节见 `docs/guide/v9-to-v10.md`。
 

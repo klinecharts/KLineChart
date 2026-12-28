@@ -113,7 +113,6 @@
 + 👉 `options.decimalFoldThreshold` 变更为 `options.decimalFold`。
 + 👉 `getBarSpace()` 返回值由单值变更为对象。
 + 👉 `createIndicator` 返回值变更为指标 id。
-+ 👉 自定义指标 `calc` 返回值由数组变更为以时间戳为 key 的对象。
 + 👉 自定义指标 `createTooltipDataSource` 返回值中 `values` 变更为 `legends`，`icons` 变更为 `features`。
 + 👉 样式配置 `candle.tooltip.icons` 变更为 `candle.tooltip.features`，`indicator.tooltip.icons` 变更为 `indicator.tooltip.features`。
 + 👉 内置指标 `RSI` 计算逻辑调整。

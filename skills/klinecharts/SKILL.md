@@ -170,7 +170,6 @@ To change layout defaults after initialization, use `setLayoutOptions(partial)`.
 | `setLoadDataCallback` | `setDataLoader` |
 | `setPriceVolumePrecision` | `setSymbol({ pricePrecision, volumePrecision })` |
 | `setCustomApi` | `setFormatter` |
-| indicator `calc` returns array | `calc` returns `Record<timestamp, value>` |
 
 ## Troubleshooting
 

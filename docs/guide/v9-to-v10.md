@@ -224,7 +224,7 @@ const indicators = chart.getIndicators({
 ```
 
 自定义指标也需要调整：
-+ `calc` 返回值由数组变更为以时间戳为 key 的对象。
++ `calc` 仍返回数组，元素与 `dataList` 按顺序一一对应。
 + `createTooltipDataSource` 返回值中 `values` 改为 `legends`，`icons` 改为 `features`。
 + 指标 `figures` 支持 `text` 类型，原 `rectText` 图形请替换为 `text`。
 

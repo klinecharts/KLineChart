@@ -113,7 +113,6 @@ The current 10.x release is a major upgrade from 9.x. It reorganizes data loadin
 + 👉 `options.decimalFoldThreshold` is changed to `options.decimalFold`.
 + 👉 `getBarSpace()` now returns an object.
 + 👉 `createIndicator` now returns the indicator id.
-+ 👉 Custom indicator `calc` now returns an object keyed by timestamp instead of an array.
 + 👉 In custom indicator `createTooltipDataSource`, `values` is renamed to `legends`, and `icons` is renamed to `features`.
 + 👉 `candle.tooltip.icons` is renamed to `candle.tooltip.features`; `indicator.tooltip.icons` is renamed to `indicator.tooltip.features`.
 + 👉 Adjust the calculation logic of the built-in `RSI` indicator.
