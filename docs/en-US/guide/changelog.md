@@ -1,5 +1,16 @@
 # 📠 Change Log
 
+## 10.1.2
+`2026-12-29`
++ 🐞 Fix a `ReferenceError` during chart initialization in environments without `ResizeObserver`. [@NemeZZiZZ](https://github.com/NemeZZiZZ)
++ 🐞 Fix the top y-axis tick sometimes disappearing due to accumulated rounding errors when the tick interval is fractional. [@SwastikTripathi](https://github.com/SwastikTripathi)
++ 🐞 Fix `createIndicator` and `createOverlay` modifying the configuration objects passed by callers. [@inj-src](https://github.com/inj-src)
++ 🐞 Fix the built-in `EMV` indicator to use the first period for the rolling sum and the second for the simple moving average of `EMV` (`MAEMV`). [@Ashwani219](https://github.com/Ashwani219)
++ 🐞 Fix the built-in `TRIX` indicator emitting a placeholder `0` that skewed the first `MATRIX` value. [@wavebyrd](https://github.com/wavebyrd)
++ 📝 Correct the documentation for custom indicators to show that `calc` returns `unknown[]` or `Promise<unknown[]>`. [@RamiNoodle733](https://github.com/RamiNoodle733)
++ 📄 Add `LICENSE-EXCEPTION.md`, a license addendum describing usage restrictions for Anthropic and its affiliates. [@liihuu](https://github.com/liihuu)
+
+
 ## 10.1.1
 `2026-11-17`
 + 💄 Optimize overlay figure drawing by avoiding repeated event-handler creation and style merging inside the attribute loop. [@NemeZZiZZ](https://github.com/NemeZZiZZ)

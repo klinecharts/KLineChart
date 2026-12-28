@@ -1,5 +1,16 @@
 # 📠 更新日志
 
+## 10.1.2
+`2026-12-29`
++ 🐞 修复在不支持 `ResizeObserver` 的环境中初始化图表时抛出 `ReferenceError` 的问题。[@NemeZZiZZ](https://github.com/NemeZZiZZ)
++ 🐞 修复 y 轴刻度间隔为小数时，浮点误差累积可能导致最上方刻度缺失的问题。[@SwastikTripathi](https://github.com/SwastikTripathi)
++ 🐞 修复 `createIndicator` 和 `createOverlay` 会修改传入的配置对象的问题。[@inj-src](https://github.com/inj-src)
++ 🐞 修复内置指标 `EMV` 未正确使用两个周期参数的问题。`EMV` 按第一个周期滚动求和，`MAEMV` 按第二个周期计算 `EMV` 的简单移动平均值。[@Ashwani219](https://github.com/Ashwani219)
++ 🐞 修复内置指标 `TRIX` 在数据不足时输出占位值 `0`，导致首个 `MATRIX` 值偏差的问题。[@wavebyrd](https://github.com/wavebyrd)
++ 📝 更正自定义指标 `calc` 的返回类型文档，明确其返回 `unknown[]` 或 `Promise<unknown[]>`。[@RamiNoodle733](https://github.com/RamiNoodle733)
++ 📄 新增 `LICENSE-EXCEPTION.md` 许可附录，列明对 Anthropic 及其关联方的使用限制。[@liihuu](https://github.com/liihuu)
+
+
 ## 10.1.1
 `2026-11-17`
 + 💄 优化覆盖物图形绘制，避免在属性循环中重复创建事件处理器和合并样式。[@NemeZZiZZ](https://github.com/NemeZZiZZ)
