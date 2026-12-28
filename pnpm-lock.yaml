@@ -230,7 +230,7 @@ importers:
         specifier: ^7.0.3
         version: 7.0.3
       dts-bundle-generator:
-        specifier: 9.5.1
+        specifier: ^9.5.1
         version: 9.5.1
       fs-extra:
         specifier: ^11.2.0
