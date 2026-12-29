@@ -46,7 +46,8 @@ export function binarySearchNearest<T>(dataList: T[], valueKey: keyof T, targetV
       break
     }
   }
-  return left
+  // A target past the last element has no left neighbor, so the last element is nearest.
+  return targetValue > dataList[right][valueKey] ? right : left
 }
 
 /**
