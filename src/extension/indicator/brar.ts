@@ -22,7 +22,7 @@ interface Brar {
 /**
  * BRAR
  * 默认参数是26。
- * 公式N日BR=N日内（H－CY）之和除以N日内（CY－L）之和*100，
+ * 公式N日BR=N日内MAX(0,H－CY)之和除以N日内MAX(0,CY－L)之和*100，
  * 其中，H为当日最高价，L为当日最低价，CY为前一交易日的收盘价，N为设定的时间参数。
  * N日AR=(N日内（H－O）之和除以N日内（O－L）之和)*100，
  * 其中，H为当日最高价，L为当日最低价，O为当日开盘价，N为设定的时间参数
@@ -50,8 +50,8 @@ const brar: IndicatorTemplate<Brar, number> = {
       const prevClose = (dataList[i - 1] ?? kLineData).close
       ho += high - open
       ol += open - low
-      hcy += high - prevClose
-      cyl += prevClose - low
+      hcy += Math.max(0, high - prevClose)
+      cyl += Math.max(0, prevClose - low)
       if (i >= params[0] - 1) {
         if (ol !== 0) {
           brar.ar = (ho / ol) * 100
@@ -68,8 +68,8 @@ const brar: IndicatorTemplate<Brar, number> = {
         const agoLow = agoKLineData.low
         const agoOpen = agoKLineData.open
         const agoPreClose = (dataList[i - params[0]] ?? dataList[i - (params[0] - 1)]).close
-        hcy -= agoHigh - agoPreClose
-        cyl -= agoPreClose - agoLow
+        hcy -= Math.max(0, agoHigh - agoPreClose)
+        cyl -= Math.max(0, agoPreClose - agoLow)
         ho -= agoHigh - agoOpen
         ol -= agoOpen - agoLow
       }
