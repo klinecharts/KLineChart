@@ -39,7 +39,7 @@ const simpleMovingAverage: IndicatorTemplate<Sma, number> = {
       closeSum += close
       if (i >= params[0] - 1) {
         if (i > params[0] - 1) {
-          smaValue = (close * params[1] + smaValue * (params[0] - params[1] + 1)) / (params[0] + 1)
+          smaValue = (close * params[1] + smaValue * (params[0] - params[1])) / params[0]
         } else {
           smaValue = closeSum / params[0]
         }
