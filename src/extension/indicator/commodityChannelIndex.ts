@@ -49,7 +49,8 @@ const commodityChannelIndex: IndicatorTemplate<Cci, number> = {
           sum += Math.abs(tp - maTp)
         })
         const md = sum / params[0]
-        cci.cci = md !== 0 ? (tp - maTp) / md / 0.015 : 0
+        // On a flat window md is only the rounding error of the running sum, not exactly 0.
+        cci.cci = md > Math.abs(maTp) * 1e-10 ? (tp - maTp) / md / 0.015 : 0
         const agoTp = (dataList[i - p].high + dataList[i - p].low + dataList[i - p].close) / 3
         tpSum -= agoTp
       }
